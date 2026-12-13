@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Office furniture guides · Eleganc</title>
+    <link>https://officemodularfurniture.com/blog</link>
+    <description>Plan a Noida office, compare workstation quotes, size a conference table and choose office chairs with these practical guides from Eleganc Modular System.</description>
+    <language>en-IN</language>
+    <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0530</lastBuildDate>
+    <atom:link href="https://officemodularfurniture.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>What does a workstation price include?</title>
+      <link>https://officemodularfurniture.com/office-workstation-cost</link>
+      <guid>https://officemodularfurniture.com/office-workstation-cost</guid>
+      <description>One supplier quotes for a four-person unit. Another gives a price per seat. Before you compare the numbers, check who is supplying the screens, chairs, storage and installation.</description>
+      <category>Buying guide</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>A furniture plan for a 20-seat office.</title>
+      <link>https://officemodularfurniture.com/20-seat-office-furniture-plan</link>
+      <guid>https://officemodularfurniture.com/20-seat-office-furniture-plan</guid>
+      <description>A team of twenty can need more than twenty chairs and fewer than twenty new task chairs. Here’s a sample Noida order that separates desk places, visitors and furniture you already own.</description>
+      <category>Office planning</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>What size conference table will fit?</title>
+      <link>https://officemodularfurniture.com/conference-table-size-guide</link>
+      <guid>https://officemodularfurniture.com/conference-table-size-guide</guid>
+      <description>Start with the width of the chair, including its arms. For a rectangular table with nobody seated at the ends, four chairs along each side need four clear places on each long edge.</description>
+      <category>Room dimensions</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>Linear desks or four-seat pods?</title>
+      <link>https://officemodularfurniture.com/linear-vs-four-seater-workstations</link>
+      <guid>https://officemodularfurniture.com/linear-vs-four-seater-workstations</guid>
+      <description>A straight wall with power along it favours a row of desks. A floor box between four colleagues may suit a pod. The deciding measurement is often the gap between two columns.</description>
+      <category>Workstation layouts</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>How to test an office chair before a bulk order.</title>
+      <link>https://officemodularfurniture.com/office-chair-buying-checklist</link>
+      <guid>https://officemodularfurniture.com/office-chair-buying-checklist</guid>
+      <description>Try the chair at the lowest desk and the tightest workstation in your office. A chair can feel right in an open room and still leave its user too far from the keyboard once the arms meet a drawer.</description>
+      <category>Seating</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+  </channel>
+</rss>

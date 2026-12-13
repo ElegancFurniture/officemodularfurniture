@@ -6,6 +6,7 @@
   const page = document.body.dataset.page;
   const pageURL = new URL(location.href);
   const params = pageURL.searchParams;
+  const checkMode = page==='quote' && params.get('check')==='form';
   const isMain = /^(www\.)?officemodularfurniture\.com$/.test(location.hostname);
   const hosted = isMain || location.hostname.endsWith('.netlify.app');
   const clean = text => String(text || '').replace(/[\x00-\x1f\x7f]/g, ' ').trim();
@@ -22,7 +23,7 @@
   let active = false;
   function gtag(){(window.dataLayer = window.dataLayer || []).push(arguments);}
   function startAnalytics(){
-    if (!isMain || active || limited || !preference()) return;
+    if (checkMode || !isMain || active || limited || !preference()) return;
     active = true;
     window['ga-disable-' + analyticsId] = false;
     window.gtag = gtag;
@@ -200,14 +201,33 @@
     copy.addEventListener('click',()=>copyText(plan,$('.copy-msg'),'Furniture list copied.'));refresh();
   }
 
-  // Production submits to Netlify Forms. Before activation, visitors can still send a fully populated email.
+  // This is a real static POST form. Netlify injects form-name only when it scans the HTML.
+  // The optional check looks for that server-added field. It never submits a request.
   const form=$('#quote');
   if(form){
-    const refs=JSON.parse($('#design-refs').textContent);const get=name=>form.elements.namedItem(name);
-    const preview=$('.choice-preview'),review=$('.review'),status=$('#form-status'),submit=$('#submit-quote'),direct=$('.email-draft');
-    const handled = hosted && !form.hasAttribute('data-netlify');
+    const refs=JSON.parse($('#design-refs').textContent);
+    const get=name=>form.elements.namedItem(name);
+    const name=form.getAttribute('name');
+    const inserted=$('input[type="hidden"][name="form-name"]',form)?.value===name;
+    const preview=$('.choice-preview'),review=$('.review'),status=$('#form-status');
+    const submit=$('#submit-quote'),viaEmail=$('#write-email'),direct=$('.email-draft');
     const select=get('interest');
     const choose=key=>{const opt=Array.from(select.options).find(o=>o.dataset.key===key);if(opt)select.value=opt.value;};
+    if(checkMode){
+      const box=$('#form-check');
+      box.hidden=false;
+      box.classList.toggle('processed',inserted);
+      $('p',box).textContent=inserted
+        ? 'Netlify added the form-name field for office-enquiry to this deploy. Now check Forms in the Netlify project and confirm one test submission.'
+        : 'No form processing detected on this page. On Netlify, enable form detection in the project serving this domain, then publish a fresh production deploy. Local previews do not process forms.';
+    }
+    const samples=JSON.parse($('#sample-briefs').textContent);
+    const sample=params.get('example');
+    if(sample && Object.prototype.hasOwnProperty.call(samples,sample)){
+      const data=samples[sample];
+      choose(data.interest);get('quantity').value=data.qty;get('details').value=data.details;
+      if(data.city)get('city').value=data.city;
+    }
     choose(params.get('interest'));
     const ref=params.get('design');
     if(ref && Object.prototype.hasOwnProperty.call(refs,ref)){
@@ -220,11 +240,14 @@
     }
     if(params.has('city'))get('city').value=clean(params.get('city')).slice(0,80);
     if(params.has('qty'))get('quantity').value=clean(params.get('qty')).slice(0,65);
-    if(params.has('plan')&&params.get('plan').startsWith('Office furniture list:'))get('details').value=params.get('plan').slice(0,480);
+    if(/^(Office furniture list|Meeting table sizing):/.test(params.get('plan')||''))get('details').value=params.get('plan').slice(0,480);
+    const web=hosted || inserted;
     const buttonText=$('span',submit);
-    if(!handled){
+    if(!web){
       buttonText.textContent='Prepare email enquiry';
       status.textContent='Review your request before sending it from your email app. Nothing is sent automatically.';
+    } else {
+      viaEmail.hidden=false;
     }
     form.addEventListener('input',()=>track('enquiry_start'),{once:true});
     const checkPhone=()=>{const digits=get('phone').value.replace(/\D/g,'');get('phone').setCustomValidity(digits.length>=8&&digits.length<=15?'':'Enter a phone number with 8–15 digits.');};
@@ -234,27 +257,101 @@
       const entries=[['Name','name'],['Phone','phone'],['City','city'],['Company','company'],['Email','email'],['Product','interest'],['Design','design-reference'],['Quantity','quantity'],['Details','details']];
       const value='Hello Eleganc,\n\nPlease send me a quote for the following:\n\n'+entries.filter(([,field])=>get(field).value.trim()).map(([k,field])=>k+': '+get(field).value.trim()).join('\n');
       $('pre',review).textContent=value;
-      $('.review-message').textContent=failed?'We could not confirm web delivery. To be sure we receive your request, send the details by email or call +91 72900 58355.':'This is a draft. Open your email app and press Send there, or copy the details into your own email.';
+      $('h2',review).textContent=failed?'Please send by email.':'Review your enquiry';
+      $('.review-message').textContent=failed?'We could not confirm web delivery. Your details are here to copy or send from your email app. You can also call us.':'This is a draft. Open your email app and press Send there, or copy the details into your own email.';
       direct.href='mailto:'+email+'?subject='+encodeURIComponent('Quote request — '+get('interest').value)+'&body='+encodeURIComponent(value);
       $('.copy-msg',review).textContent='';form.hidden=true;review.hidden=false;review.focus({preventScroll:true});review.scrollIntoView({block:'start'});
+      if(failed) track('enquiry_fallback');
     }
+    viaEmail.addEventListener('click',()=>{if(!submit.disabled)draft(false);});
     $('.copy-brief').addEventListener('click',()=>copyText($('pre',review).textContent,$('.copy-msg',review),'Enquiry details copied.'));
     $('.edit-draft').addEventListener('click',()=>{review.hidden=true;form.hidden=false;form.scrollIntoView({block:'start'});get('name').focus({preventScroll:true});});
-    form.addEventListener('submit',async ev=>{
-      ev.preventDefault();checkPhone();
-      if(!form.reportValidity()||submit.disabled||get('surname-confirm').value)return;
-      if(!handled){draft(false);return;}
-      submit.disabled=true;buttonText.textContent='Sending…';status.textContent='';
-      const abort=new AbortController();const timer=setTimeout(()=>abort.abort(),18000);
+    // Without this enhancement, the native POST uses /thank-you. With JS, use the Netlify
+    // documented root POST so an ordinary static thank-you page cannot fake a receipt.
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();checkPhone();
+      if(!form.reportValidity()||submit.disabled)return;
+      if(!web){draft(false);return;}
+      if(get('bot-field').value){draft(true);return;}
+      submit.disabled=viaEmail.disabled=true;buttonText.textContent='Sending…';status.textContent='';
+      let timer;
       try {
-        const body=new URLSearchParams(new FormData(form));body.set('form-name',form.getAttribute('name'));body.set('email',get('email').value.trim());
-        const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),signal:abort.signal});
+        const abort=new AbortController();timer=setTimeout(()=>abort.abort(),18000);
+        const body=new URLSearchParams(new FormData(form));
+        body.set('form-name',name); // only one value, even in the processed version
+        const response=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),signal:abort.signal});
         if(!response.ok)throw new Error('Enquiry not accepted');
         const result=await response.text();
-        if(/data-page=["'](?:index|404|quote)["']/.test(result))throw new Error('Unexpected page');
+        const pageMatch=result.match(/<body\b[^>]*\bdata-page=["']?([^"'\s>]+)/i);
+        if(pageMatch&&pageMatch[1]!=='thank-you')throw new Error('Unexpected static page');
+        // In an unconfirmed deploy, never treat the static site's HTTP 200 as delivery.
+        if(!inserted&&!/<(?:title|h1)[^>]*>\s*(?:thank you|thanks|form submitted)\b/i.test(result))throw new Error('No receipt');
         form.hidden=true;const done=$('.sent');done.hidden=false;done.focus({preventScroll:true});done.scrollIntoView({block:'start'});
         track('generate_lead',{method:'netlify_form'});form.reset();preview.hidden=true;
-      } catch {draft(true);} finally {clearTimeout(timer);submit.disabled=false;buttonText.textContent='Send enquiry';}
+      } catch {draft(true);} finally {clearTimeout(timer);submit.disabled=viaEmail.disabled=false;buttonText.textContent='Send enquiry';}
     });
+  }
+
+  // Buyer guides: jump links, print, and in-page checklists. Nothing is stored or sent.
+  const readTools=$('.read-actions');
+  if(readTools){
+    readTools.hidden=false;
+    $('.copy-guide',readTools).addEventListener('click',()=>copyText($('link[rel="canonical"]').href,$('.copy-msg',readTools),'Article link copied.'));
+    const chapters=$$('.chapter'), anchors=$$('.read-rail nav a');
+    let queued=false,current=-1;
+    function locate(){
+      queued=false;
+      const mark=$('.mast').offsetHeight+Math.min(105,innerHeight*.17);
+      let idx=0;
+      chapters.forEach((section,i)=>{if(section.getBoundingClientRect().top<mark)idx=i;});
+      if(idx===current)return;
+      current=idx;
+      anchors.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+    }
+    function frame(){if(!queued){queued=true;requestAnimationFrame(locate);}}
+    window.addEventListener('scroll',frame,{passive:true});window.addEventListener('resize',frame);locate();
+  }
+  $$('.task-list').forEach(list=>{
+    $('.list-actions',list).hidden=false;
+    const boxes=$$('input[type="checkbox"]',list);
+    const status=()=>{$('.check-count',list).textContent=boxes.filter(b=>b.checked).length+' of '+boxes.length+' checked';};
+    list.addEventListener('change',status);
+    $('.reset-list',list).addEventListener('click',()=>{boxes.forEach(b=>{b.checked=false;});status();});status();
+  });
+  $$('.print-page').forEach(btn=>btn.addEventListener('click',()=>{
+    const list=btn.closest('.task-list');
+    if(list)document.body.classList.add('print-list-only');
+    window.print();
+    document.body.classList.remove('print-list-only');
+  }));
+
+  // Centred rectangular top, two equally occupied long edges and no end chairs.
+  const tool=$('#table-fit');
+  if(tool){
+    tool.hidden=false;
+    const fields=$$('select,input',tool),result=$('#table-result'),jump=$('a[data-track="quote_click"]',tool);
+    const mm=value=>value.toLocaleString('en-IN')+' mm';
+    function calculate(){
+      jump.hidden=true;result.replaceChildren();
+      if(fields.some(f=>!f.checkValidity())){
+        result.textContent='Check the highlighted measurements. Use whole millimetres in every field.';return;
+      }
+      const [seats,chair,extra,top,roomLength,roomWidth]=fields.map(f=>Number(f.value));
+      const length=(seats/2)*(chair+extra),end=(roomLength-length)/2,side=(roomWidth-top)/2;
+      if(end<=0||side<=0){
+        result.textContent='A top of '+mm(length)+' × '+mm(top)+' leaves no space on at least one edge. Try fewer places, a different arrangement or a larger room.';return;
+      }
+      const dimensions=length+' × '+top+' mm';
+      const rows=[['Estimated seating span',length],['Margin at each end',end],['Margin on each long side',side]];
+      for(const [label,value] of rows){
+        const row=document.createElement('div'),key=document.createElement('span'),output=document.createElement('strong');
+        key.textContent=label;output.textContent=mm(value);row.append(key,output);result.append(row);
+      }
+      const plan='Meeting table sizing: '+seats+' people, '+(seats/2)+' on each long side, no end chairs.\nRoom: '+roomLength+' × '+roomWidth+' mm.\nChair width: '+chair+' mm. Extra per place: '+extra+' mm.\nInitial top estimate: '+dimensions+'. Please confirm leg positions and clearances.';
+      jump.href='quote.html?'+new URLSearchParams({interest:'meeting',qty:'1 table for '+seats+' people',plan});jump.hidden=false;
+    }
+    tool.addEventListener('input',calculate);tool.addEventListener('change',calculate);
+    $('#size-reset',tool).addEventListener('click',()=>{fields.forEach(f=>{if(f.tagName==='SELECT')f.value='8';else f.value=f.defaultValue;});calculate();});
+    calculate();
   }
 })();
