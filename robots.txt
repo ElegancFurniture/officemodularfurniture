@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://officemodularfurniture.com/sitemap.xml
