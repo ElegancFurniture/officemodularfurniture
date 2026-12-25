@@ -77,8 +77,44 @@ office renovation Noida · office shifting and furniture reinstallation · offic
 modular cabin work · reception table for office · conference table for 10 people ·
 workstations for 50 employees · office chairs bulk order · school furniture turnkey · clinic interior furniture
 
+## 7. Range keywords recovered from the old catalogue (December 2026)
+
+The pre-2023 site ran a WooCommerce catalogue with roughly sixty product-tag archives.
+The tag slugs are a record of what people actually searched for before the site went
+down, so they are worth keeping alive rather than discarding:
+
+| Old tag family | Queries it stands for | Target page |
+|---|---|---|
+| boss-table, boss-table-price, boss-table-design | boss table, boss table price, boss table for office | `cabin-tables.html` |
+| conference-table-price, -price-list, -size, -design | conference table price list, conference table size, conference table design | `meeting-tables.html` |
+| conference-table-in-noida / -greater-noida / -india | conference table in Noida, conference table India | `meeting-tables.html` |
+| cafeteria-table-dimensions, canteen-table-price | cafeteria table dimensions, canteen table price | `cafeteria-furniture.html` |
+| bookcase, bookcase-design, bookshelves-in-noida, bookcase-glass-doors | bookcase design, office bookshelf, glass-door bookcase | `open-office-shelving.html` |
+| drawer-cabinet, drawer-cabinet-metal, drawer-cabinet-wood | drawer cabinet metal, pedestal drawers | `storage.html` |
+| folding-table, study-table, hostel-bed | folding table, study table, hostel bed | `institutional.html`, `school-and-college-furniture.html`, `home-office-furniture.html` |
+| furniture-manufacturer-in-noida, -greater-noida, -near-me | furniture manufacturer in Noida, near me | `manufacturing.html` |
+| furniture-shop-in-noida / -greater-noida / -near-me, best-furniture-shop-in-greater-noida | furniture shop in Noida, office furniture shop near me | `NCR.html`, `greater-noida.html` |
+| eleganc-* (brand tags) | Eleganc office furniture, Eleganc workstations | `about.html` |
+
+The legacy range pages written for the old product and category URLs are:
+
+| Page | Covers old URLs for |
+|---|---|
+| `modular-office-partition.html` | modular partition category, full-height glass / gypsum partition products |
+| `reception-furniture.html` | reception furniture category, RECPT-01 / RECPT-02 reception tables, sofa category |
+| `steel-almirah.html` | steel office table, steel case safe and slotted angle rack categories, ESOC / SOC steel cupboards |
+| `cafeteria-furniture.html` | cafeteria furniture, cafeteria chair, cafeteria table, bar stool and banquet categories, ECT cafeteria tables |
+| `home-office-furniture.html` | EHOF-01 to EHOF-08 work-from-home products, study tables |
+
+The full old-URL list and every redirect that serves it is in `legacy-urls.txt`, and the
+matching rules are in `_redirects` (exact rules first, then family wildcards).
+
 ## Where the keywords live
 
-- `<meta name="keywords">` (hidden, low weight): `index.html`, `services.html`, `hindi.html` and the five new pages.
-- Visible, indexable copy: the five new pages above.
+- `<meta name="keywords">` (hidden, low weight): `index.html`, `services.html`, `hindi.html`,
+  the five turnkey pages, the five legacy range pages, and the eleven range hubs
+  (`desking`, `seating`, `meeting-tables`, `cabin-tables`, `storage`, `institutional`,
+  `occasional-tables`, `workstation-partitions`, `open-office-shelving`,
+  `school-and-college-furniture`, `manufacturing`).
+- Visible, indexable copy: the five turnkey pages and the five legacy range pages above.
 - The hidden Hindi page (`hindi.html`) carries the Devanagari variants; it is listed only in `sitemap.xml`.
