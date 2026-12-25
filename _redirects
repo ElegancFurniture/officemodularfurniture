@@ -10,8 +10,5 @@
 /south-delhi            /delhi          301
 /gurugram.html          /gurgaon        301
 /gurugram               /gurgaon        301
-# Hindi page retired.
-/hindi                  / 301!
-/hindi.html             / 301!
 # Point old PDF bookmarks at the current catalogue.
 /assets%20-%20Copy/ELEGANC%20MS%20PPT%202022%20office.pdf /assets/ELEGANC%20MS%20PPT%202022%20office.pdf 301!

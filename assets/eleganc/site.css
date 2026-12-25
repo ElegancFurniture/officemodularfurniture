@@ -1023,3 +1023,18 @@ body{text-rendering:optimizeLegibility}
 @media(max-width:1140px){.store-intro .book-links a,.store-intro .book-links .underlink{font-size:14px;gap:8px}.store-intro .book-links{column-gap:18px}}
 @media(max-width:760px){.store-intro .book-links{margin-top:8px;column-gap:17px}.store-intro .book-links a,.store-intro .book-links .underlink{font-size:13.5px;min-height:38px;gap:6px}.store-intro .book-links svg{width:15px;height:15px}}
 @media(max-width:360px){.store-intro .book-links{column-gap:13px}.store-intro .book-links a,.store-intro .book-links .underlink{font-size:13px}.use-saved{font-size:14px;padding-inline:13px}}
+
+/* Hidden Hindi landing page (kept for search coverage; not linked from the site UI). */
+.hi-content,.hi-content h1,.hi-content h2,.hi-content h3,.hi-content .kicker{font-family:var(--sans);font-style:normal;letter-spacing:-.015em}
+.hi-content h1{font-size:clamp(34px,4.1vw,72px);line-height:1.42;font-weight:580}
+.hi-content h2{font-size:clamp(28px,3.1vw,56px);line-height:1.42;font-weight:580}
+.hi-content p,.hi-content .lede,.hi-content label{line-height:1.86}
+.hi-content .kicker{font-size:14px;letter-spacing:0;line-height:1.65}
+.hi-content .btn{letter-spacing:0;line-height:1.65}
+.hi-section h2,.hi-ranges h2{margin-bottom:25px}
+.hi-section .actions{margin-top:18px}
+.hi-ranges{padding-bottom:var(--air)}
+.hi-ranges h3{margin:18px 0 6px;font-size:23px}
+.hi-ranges>p{margin-top:30px}
+.hi-address{background:var(--oat)}
+.hi-address p{margin-block:13px 20px}
