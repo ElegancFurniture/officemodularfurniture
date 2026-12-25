@@ -494,58 +494,15 @@
     updateSavedPage=draftLinks;
     select.addEventListener('change',draftLinks);
     $('.remove-design').addEventListener('click',()=>{draftLinks();try{const u=new URL(location.href);u.searchParams.delete('design');history.replaceState(null,'',u);}catch{}});draftLinks();
-    // Changing the language never changes the submitted field names or the visitor's input.
-    const langSwitch=$('#language');
-    const words={
-      'Include my shortlist':'मेरी चुनी हुई सूची जोड़ें','Open email app':'ईमेल ऐप खोलें','Copy details':'विवरण कॉपी करें','Edit enquiry':'जानकारी बदलें',
-      'Send to':'यहाँ भेजें:', 'or call':'या फ़ोन करें',
-      'Review your enquiry':'अपनी जानकारी जाँचें','Please send by email.':'कृपया ईमेल से भेजें।',
-      'This is a draft. Open your email app and press Send there, or copy the details into your own email.':'यह एक ड्राफ्ट है। अपना ईमेल ऐप खोलकर वहाँ से भेजें या जानकारी कॉपी करके अपने ईमेल में डालें।',
-      'We could not confirm web delivery. Your details are here to copy or send from your email app. You can also call us.':'फ़ॉर्म मिलने की पुष्टि नहीं हो सकी। नीचे दिए गए विवरण कॉपी करें या अपने ईमेल ऐप से भेजें। आप हमें फ़ोन भी कर सकते हैं।',
-      'Enquiry details copied.':'विवरण कॉपी हो गए हैं।','Enter a phone number with 8–15 digits.':'फ़ोन नंबर में 8 से 15 अंक लिखें।',
-
-      'Get a':'कोटेशन','quote.':'माँगें','Project enquiry':'फ़र्नीचर की जानकारी',
-      'Tell us what you need and where. Our Greater Noida team will contact you to discuss sizes, finishes and pricing.':'हमें सामान, संख्या और शहर बताइए। ग्रेटर नोएडा की हमारी टीम माप, रंग और कीमत पर बात करने के लिए आपसे संपर्क करेगी।',
-      'Prefer to speak to us?':'फ़ोन पर बात करना चाहते हैं?', 'Have a floor plan or photos? Email them with your name and city.':'नक्शा या फोटो अपने नाम और शहर के साथ ईमेल करें।',
-      'Chat on WhatsApp':'व्हाट्सऐप पर बात करें','Full name':'पूरा नाम','Phone number':'फ़ोन नंबर','Project city':'शहर','What do you need?':'आपको क्या चाहिए?','Choose an option':'विकल्प चुनें','Quantity':'संख्या','Company':'कंपनी','Email':'ईमेल','Project details':'काम का विवरण','(optional)':'(वैकल्पिक)',
-      'Your name':'आपका नाम','e.g. Noida':'जैसे, नोएडा','e.g. 20 seats':'जैसे, 20 सीटें','Company name':'कंपनी का नाम','Measurements, design references or your preferred delivery date':'माप, डिज़ाइन नंबर या डिलीवरी की तारीख',
-      'By sending your enquiry, you agree that Eleganc can contact you about this project.':'फ़ॉर्म भेजकर आप इस काम के बारे में Eleganc को आपसे संपर्क करने की अनुमति देते हैं।','Privacy details':'गोपनीयता की जानकारी',
-      'Send enquiry':'पूछताछ भेजें','Sending…':'भेज रहे हैं…','Prepare email enquiry':'ईमेल तैयार करें','Send by email instead':'ईमेल से भेजें',
-      'Thank you.':'धन्यवाद।','Your enquiry has been submitted. Our team will use the details you provided to discuss your project.':'आपकी जानकारी मिल गई है। हमारी टीम आपसे संपर्क करेगी।','Explore more designs':'अन्य डिज़ाइन देखें',
-      'Complete office setup':'पूरे कार्यालय का फर्नीचर','Office workstations':'ऑफिस वर्कस्टेशन','Executive desks':'केबिन टेबल','Meeting tables':'मीटिंग टेबल','Office seating':'ऑफिस की कुर्सियाँ','Storage':'स्टोरेज','Training & classroom':'प्रशिक्षण कक्ष और क्लासरूम','Occasional tables':'सेंटर और साइड टेबल','Stools':'स्टूल','Height-adjustable desk frames':'ऊँचाई बदलने वाले फ्रेम','Desk power and cable management':'सॉकेट और केबल','Table legs and bases':'टेबल के पैर और बेस','Screen and cabinet fittings':'स्क्रीन और अलमारी की फ़िटिंग','My furniture shortlist':'मेरी चुनी हुई सूची','Bulk office furniture':'बड़ी मात्रा में फर्नीचर','Workstation partitions':'वर्कस्टेशन पार्टिशन','Furniture with installation':'फर्नीचर और इंस्टॉलेशन','Repairs or additions':'मरम्मत या अतिरिक्त सामान','Something else or not sure yet':'अन्य / अभी तय नहीं',
-      'Shortlist included':'चुनी हुई सूची','Edit list':'सूची बदलें','Remove from quote':'सूची हटाएँ','Review your request before sending it from your email app. Nothing is sent automatically.':'अपने ईमेल ऐप में भेजने से पहले अनुरोध जाँचें। संदेश अपने आप नहीं भेजा जाता।'
-    };
-    const dict=[],original=new Map();
-    for(const el of $$('.quote-side,.form-grid,.review,.sent')){
-      const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node;
-      while((node=walker.nextNode()))if(Object.prototype.hasOwnProperty.call(words,node.nodeValue.trim()))dict.push([node,node.nodeValue]);
-    }
-    $$('input[placeholder],textarea[placeholder]',form).forEach(x=>original.set(x,x.placeholder));
-    let hindi=false;
-    const inLang=en=>hindi&&words[en]?words[en]:en;
     let alternateFailed=false;
     function reviewText(failed){
       alternateFailed=failed;
-      $('h2',review).textContent=inLang(failed?'Please send by email.':'Review your enquiry');
-      $('.review-message').textContent=inLang(failed?'We could not confirm web delivery. Your details are here to copy or send from your email app. You can also call us.':'This is a draft. Open your email app and press Send there, or copy the details into your own email.');
+      $('h2',review).textContent=(failed?'Please send by email.':'Review your enquiry');
+      $('.review-message').textContent=(failed?'We could not confirm web delivery. Your details are here to copy or send from your email app. You can also call us.':'This is a draft. Open your email app and press Send there, or copy the details into your own email.');
     }
-    function language(on){
-      hindi=on;const region=$('.quote-layout');region.lang=on?'hi':'en-IN';region.classList.toggle('hi-form',on);
-      dict.forEach(([node,text])=>node.nodeValue=on?text.replace(text.trim(),inLang(text.trim())):text);
-      for(const [el,text] of original)el.placeholder=inLang(text);
-      langSwitch.lang=on?'en':'hi';langSwitch.textContent=on?'English':'हिन्दी में फ़ॉर्म भरें';
-      if(web&&!submit.disabled)buttonText.textContent=inLang('Send enquiry');
-      if(!review.hidden)reviewText(alternateFailed);
-      if(get('phone').validity.customError)get('phone').setCustomValidity(inLang('Enter a phone number with 8–15 digits.'));
-      $('.remove-design').setAttribute('aria-label',on?'चुना हुआ डिज़ाइन हटाएँ':'Remove selected design');
-    }
-    langSwitch.addEventListener('click',()=>{
-      language(!hindi);
-      try{const u=new URL(location.href);if(hindi)u.searchParams.set('lang','hi');else u.searchParams.delete('lang');history.replaceState(null,'',u);}catch{}
-    });if(params.get('lang')==='hi')language(true);
 
     form.addEventListener('input',()=>track('enquiry_start'),{once:true});
-    const checkPhone=()=>{const phone=get('phone');if(/[०-९]/.test(phone.value))phone.value=phone.value.replace(/[०-९]/g,v=>'०१२३४५६७८९'.indexOf(v));const digits=get('phone').value.replace(/\D/g,'');get('phone').setCustomValidity(digits.length>=8&&digits.length<=15?'':inLang('Enter a phone number with 8–15 digits.'));};
+    const checkPhone=()=>{const digits=get('phone').value.replace(/\D/g,'');get('phone').setCustomValidity(digits.length>=8&&digits.length<=15?'':'Enter a phone number with 8–15 digits.');};
     get('phone').addEventListener('input',checkPhone);
     get('phone').addEventListener('change',checkPhone);
     function draft(failed){
@@ -558,7 +515,7 @@
       if(failed) track('enquiry_fallback');
     }
     viaEmail.addEventListener('click',()=>{if(!submit.disabled)draft(false);});
-    $('.copy-brief').addEventListener('click',()=>copyText($('pre',review).textContent,$('.copy-msg',review),inLang('Enquiry details copied.')));
+    $('.copy-brief').addEventListener('click',()=>copyText($('pre',review).textContent,$('.copy-msg',review),'Enquiry details copied.'));
     $('.edit-draft').addEventListener('click',()=>{review.hidden=true;form.hidden=false;draftLinks();form.scrollIntoView({block:'start'});get('name').focus({preventScroll:true});});
     // Without this enhancement, the native POST uses /thank-you. With JS, use the Netlify
     // documented root POST so an ordinary static thank-you page cannot fake a receipt.
@@ -567,7 +524,7 @@
       if(!form.reportValidity()||submit.disabled)return;
       if(!web){draft(false);return;}
       if(get('bot-field').value){draft(true);return;}
-      submit.disabled=viaEmail.disabled=true;buttonText.textContent=inLang('Sending…');status.textContent='';langSwitch.disabled=true;
+      submit.disabled=viaEmail.disabled=true;buttonText.textContent='Sending…';status.textContent='';
       let timer;
       try {
         const abort=new AbortController();timer=setTimeout(()=>abort.abort(),18000);
@@ -582,7 +539,7 @@
         if(!inserted&&!/<(?:title|h1)[^>]*>\s*(?:thank you|thanks|form submitted)\b/i.test(result))throw new Error('No receipt');
         form.hidden=true;const done=$('.sent');done.hidden=false;done.focus({preventScroll:true});done.scrollIntoView({block:'start'});
         track('generate_lead',{method:'netlify_form',request_type:get('selection').value?'shortlist':get('design-reference').value?'single_design':'general'});form.reset();preview.hidden=true;include.hidden=true;get('selection').value='';get('design-reference').value='';draftLinks();
-      } catch {draft(true);} finally {clearTimeout(timer);submit.disabled=viaEmail.disabled=false;buttonText.textContent=inLang('Send enquiry');langSwitch.disabled=false;}
+      } catch {draft(true);} finally {clearTimeout(timer);submit.disabled=viaEmail.disabled=false;buttonText.textContent='Send enquiry';}
     });
   }
 
