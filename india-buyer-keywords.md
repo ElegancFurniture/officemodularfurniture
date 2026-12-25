@@ -175,6 +175,12 @@ tables, partitions, cafeteria and reception — those clusters are nearly fully 
 Together these 14 pages receive 99 of the 608 gap queries. The remaining 509 are city, state and
 product-vocabulary pages.
 
+**Scope change (25 Dec 2026).** Six of those destinations — `/office-furniture-catalogue`,
+`/office-furniture-dealers`, `/office-furniture-dealership`, `/office-furniture-wholesale`,
+`/bis-certified-office-furniture` and `/office-furniture-export` — were dropped from the build on client
+instruction and will not be published. Their 13 rows stay in `india-keyword-map.csv` as evidence of demand,
+not as a build plan. That leaves 8 of the 14 pages here and 86 of the 99 queries still in scope.
+
 ### Wave 2 — product vocabulary (9 pages)
 
 `/office-table` (13 queries), `/revolving-chair` (10), `/mesh-office-chair` (10),
