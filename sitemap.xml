@@ -3084,4 +3084,13 @@
       <image:loc>https://officemodularfurniture.com/assets/eleganc/office.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://officemodularfurniture.com/certifications</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://officemodularfurniture.com/assets/eleganc/office.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
